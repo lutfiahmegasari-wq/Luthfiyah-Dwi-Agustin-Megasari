@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asesmen Seni Tari - Elemen Pendukung Tari</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #f3e8ff, #e0f2fe);
+  color: #1e293b;
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.header {
+  background: linear-gradient(135deg, #6d28d9, #9333ea);
+  color: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin-top: 0;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.progress-container {
+  background: #e2e8f0;
+  height: 12px;
+  border-radius: 20px;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
+.progress {
+  background: #8b5cf6;
+  height: 100%;
+  width: 0%;
+  transition: 0.3s;
+}
+
+.question-number {
+  color: #7c3aed;
+  font-weight: bold;
+}
+
+.question {
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+
+.option {
+  display: block;
+  padding: 15px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  margin: 10px 0;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.option:hover {
+  background: #f5f3ff;
+  border-color: #8b5cf6;
+}
+
+.option.selected {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  font-weight: bold;
+}
+
+button {
+  border: none;
+  padding: 13px 22px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 5px;
+  font-weight: bold;
+}
+
+.btn-primary {
+  background: #7c3aed;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #6d28d9;
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.btn-success {
+  background: #059669;
+  color: white;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.hidden {
+  display: none;
+}
+
+.score {
+  font-size: 45px;
+  font-weight: bold;
+  color: #7c3aed;
+  text-align: center;
+}
+
+.review-item {
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  background: #f8fafc;
+  border-left: 5px solid #8b5cf6;
+}
+
+.correct {
+  color: #059669;
+  font-weight: bold;
+}
+
+.incorrect {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.footer {
+  text-align: center;
+  color: #64748b;
+  padding: 20px;
+}
+
+@media(max-width:600px) {
+  .container {
+    padding: 10px;
+  }
+
+  .header {
+    padding: 20px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .question {
+    font-size: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+  <h1>ASESMEN SENI TARI</h1>
+  <h2>Elemen Pendukung Tari</h2>
+  <p>Kelas X | Semester 1</p>
+  <p>Asesmen Interaktif Benar atau Salah</p>
+</div>
+
+<div class="card" id="identity">
+  <h2>Identitas Peserta</h2>
+
+  <label>Nama Lengkap</label>
+  <input type="text" id="nama" placeholder="Masukkan nama lengkap">
+
+  <label>Kelas</label>
+  <input type="text" id="kelas" placeholder="Contoh: X-1">
+
+  <label>Nomor Absen</label>
+  <input type="number" id="absen" placeholder="Masukkan nomor absen">
+
+  <button class="btn-primary" onclick="startQuiz()">
+    Mulai Asesmen
+  </button>
+</div>
+
+<div class="card hidden" id="quiz">
+
+  <div class="question-number" id="number"></div>
+
+  <div class="progress-container">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="question" id="questionText"></div>
+
+  <div id="options"></div>
+
+  <div class="navigation">
+    <button class="btn-secondary" onclick="previousQuestion()">
+      ← Sebelumnya
+    </button>
+
+    <button class="btn-primary" onclick="nextQuestion()">
+      Selanjutnya →
+    </button>
+  </div>
+
+  <p style="text-align:center">
+    <button class="btn-success" onclick="finishQuiz()">
+      Selesaikan Asesmen
+    </button>
+  </p>
+
+</div>
+
+<div class="card hidden" id="result">
+
+  <h2 style="text-align:center">Hasil Asesmen</h2>
+
+  <div class="score" id="score"></div>
+
+  <div id="resultInfo"></div>
+
+  <div id="review"></div>
+
+  <div style="text-align:center;margin-top:20px">
+    <button class="btn-success" onclick="sendEmail()">
+      Kirim Hasil ke Email Guru
+    </button>
+
+    <button class="btn-primary" onclick="downloadResult()">
+      Download Hasil
+    </button>
+
+    <button class="btn-secondary" onclick="location.reload()">
+      Ulangi Asesmen
+    </button>
+  </div>
+
+</div>
+
+<div class="footer">
+  Asesmen Seni Tari | Elemen Pendukung Tari | Kelas X
+</div>
+
+</div>
+
+<script>
+
+// =================================================
+// DATA 30 SOAL BENAR / SALAH
+// true = benar
+// false = salah
+// =================================================
+
+const questions = [
+
+{
+q:"Elemen pendukung tari merupakan unsur yang membantu memperkuat penyajian dan ekspresi tari.",
+a:true,
+e:"Benar. Elemen pendukung membantu memperjelas suasana, karakter, pesan, dan keindahan sebuah tarian."
+},
+
+{
+q:"Musik atau iringan tari hanya berfungsi sebagai hiburan dan tidak berhubungan dengan gerakan penari.",
+a:false,
+e:"Salah. Iringan tari dapat membantu mengatur tempo, ritme, suasana, dan mendukung gerakan penari."
+},
+
+{
+q:"Iringan tari dapat berupa musik internal yang berasal dari tubuh penari.",
+a:true,
+e:"Benar. Musik internal dapat berupa tepukan tangan, hentakan kaki, nyanyian, atau suara tubuh lainnya."
+},
+
+{
+q:"Musik eksternal dalam tari berasal dari luar tubuh penari.",
+a:true,
+e:"Benar. Musik eksternal dapat berasal dari alat musik, rekaman musik, gamelan, kendang, atau instrumen lainnya."
+},
+
+{
+q:"Tata rias dalam tari tidak memiliki hubungan dengan karakter tokoh yang diperankan.",
+a:false,
+e:"Salah. Tata rias dapat memperjelas karakter, usia, sifat, identitas, dan ekspresi tokoh dalam tari."
+},
+
+{
+q:"Tata rias karakter dapat digunakan untuk membedakan karakter halus, gagah, lucu, atau antagonis.",
+a:true,
+e:"Benar. Tata rias karakter membantu penonton mengenali karakter yang ditampilkan penari."
+},
+
+{
+q:"Busana tari hanya berfungsi menutupi tubuh penari dan tidak memiliki nilai artistik.",
+a:false,
+e:"Salah. Busana tari berfungsi sebagai penunjang penampilan, memperkuat karakter, identitas tari, dan nilai estetika."
+},
+
+{
+q:"Warna dan bentuk busana tari dapat membantu menyampaikan makna atau simbol tertentu.",
+a:true,
+e:"Benar. Warna, bentuk, dan ornamen busana dapat mengandung simbol budaya, karakter, atau makna tertentu."
+},
+
+{
+q:"Properti tari adalah benda yang digunakan atau dimainkan penari untuk mendukung penyajian tari.",
+a:true,
+e:"Benar. Properti tari merupakan perlengkapan yang digunakan penari, misalnya kipas, selendang, payung, atau tongkat."
+},
+
+{
+q:"Semua benda yang berada di panggung otomatis disebut properti tari.",
+a:false,
+e:"Salah. Properti tari adalah benda yang digunakan atau dimanfaatkan penari dalam penyajian gerak. Benda dekorasi panggung belum tentu properti tari."
+},
+
+{
+q:"Kipas dapat digunakan sebagai properti dalam tari tradisional maupun tari kreasi.",
+a:true,
+e:"Benar. Kipas dapat menjadi properti tari yang mendukung gerak, ekspresi, dan tema tarian."
+},
+
+{
+q:"Properti tari tidak boleh digunakan untuk membentuk pola gerak yang menarik.",
+a:false,
+e:"Salah. Properti dapat menjadi sumber pengembangan gerak dan membentuk variasi gerak yang menarik."
+},
+
+{
+q:"Tata panggung merupakan pengaturan ruang tempat pertunjukan tari berlangsung.",
+a:true,
+e:"Benar. Tata panggung mengatur ruang pertunjukan agar sesuai dengan kebutuhan konsep dan penyajian tari."
+},
+
+{
+q:"Tata panggung dapat membantu menciptakan suasana dan mendukung tema pertunjukan.",
+a:true,
+e:"Benar. Penataan panggung dapat memperkuat tema, suasana, fokus penonton, serta visual pertunjukan."
+},
+
+{
+q:"Tata cahaya hanya berfungsi menerangi ruangan dan tidak dapat memengaruhi suasana tari.",
+a:false,
+e:"Salah. Tata cahaya dapat menciptakan suasana, membangun fokus, mempertegas adegan, dan mendukung ekspresi pertunjukan."
+},
+
+{
+q:"Perubahan warna cahaya dapat digunakan untuk mendukung suasana yang berbeda dalam pertunjukan tari.",
+a:true,
+e:"Benar. Warna dan intensitas cahaya dapat membantu menciptakan suasana seperti gembira, tenang, dramatis, atau misterius."
+},
+
+{
+q:"Iringan tari harus selalu menggunakan alat musik modern.",
+a:false,
+e:"Salah. Iringan tari dapat menggunakan alat musik tradisional, modern, musik digital, suara alam, maupun bunyi tubuh."
+},
+
+{
+q:"Gerak tari dapat disesuaikan dengan tempo dan ritme iringan.",
+a:true,
+e:"Benar. Penari dapat menyesuaikan kecepatan, aksen, dan dinamika gerak dengan iringan."
+},
+
+{
+q:"Tata rias dan busana yang sesuai dapat membantu memperkuat identitas suatu tarian.",
+a:true,
+e:"Benar. Tata rias dan busana dapat menunjukkan identitas daerah, karakter, tema, serta gaya tarian."
+},
+
+{
+q:"Properti tari tidak perlu mempertimbangkan keamanan dan kenyamanan penari.",
+a:false,
+e:"Salah. Properti harus sesuai dengan kemampuan penari, aman digunakan, dan tidak menghambat gerak."
+},
+
+{
+q:"Selendang dapat berfungsi sebagai properti tari sekaligus memperindah garis gerak.",
+a:true,
+e:"Benar. Selendang dapat digunakan untuk mengembangkan gerak, membentuk pola visual, dan memperkuat ekspresi."
+},
+
+{
+q:"Elemen pendukung tari harus selalu digunakan secara berlebihan agar pertunjukan terlihat menarik.",
+a:false,
+e:"Salah. Elemen pendukung harus digunakan secara tepat, seimbang, dan sesuai konsep agar tidak mengganggu gerak utama."
+},
+
+{
+q:"Iringan tari dapat membantu penari menjaga keteraturan dan kekompakan gerakan.",
+a:true,
+e:"Benar. Iringan dapat menjadi acuan ritme, tempo, dan koordinasi gerak, terutama dalam tari kelompok."
+},
+
+{
+q:"Tata rias panggung dapat dibuat lebih tegas agar karakter wajah terlihat oleh penonton.",
+a:true,
+e:"Benar. Tata rias panggung umumnya perlu mempertimbangkan jarak penonton dan pencahayaan."
+},
+
+{
+q:"Busana tari sebaiknya selalu menghambat gerakan agar penari terlihat berbeda.",
+a:false,
+e:"Salah. Busana harus mendukung konsep tari sekaligus memungkinkan penari bergerak dengan nyaman dan aman."
+},
+
+{
+q:"Dekorasi atau latar panggung dapat membantu penonton memahami konteks pertunjukan.",
+a:true,
+e:"Benar. Latar panggung dapat memberikan informasi visual mengenai tempat, suasana, atau tema pertunjukan."
+},
+
+{
+q:"Suara alam seperti suara burung, hujan, atau angin dapat digunakan sebagai iringan tari.",
+a:true,
+e:"Benar. Suara alam dapat menjadi unsur bunyi untuk membangun suasana dan mendukung konsep tari."
+},
+
+{
+q:"Elemen pendukung tari tidak memiliki hubungan dengan pesan yang ingin disampaikan koreografer.",
+a:false,
+e:"Salah. Elemen pendukung dapat memperkuat pesan, tema, simbol, dan suasana yang ingin disampaikan koreografer."
+},
+
+{
+q:"Kesesuaian antara gerak, iringan, busana, properti, dan tata panggung dapat meningkatkan kualitas pertunjukan.",
+a:true,
+e:"Benar. Keselarasan berbagai elemen membuat pertunjukan lebih utuh, menarik, dan mudah dipahami penonton."
+},
+
+{
+q:"Dalam merancang tari, elemen pendukung sebaiknya dipilih berdasarkan konsep, kebutuhan, dan makna tarian.",
+a:true,
+e:"Benar. Pemilihan elemen pendukung yang tepat membantu mewujudkan konsep tari secara efektif dan artistik."
+}
+
+];
+
+// =================================================
+// PROGRAM ASESMEN
+// =================================================
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let student = {};
+
+function startQuiz() {
+
+  const nama = document.getElementById("nama").value.trim();
+  const kelas = document.getElementById("kelas").value.trim();
+  const absen = document.getElementById("absen").value.trim();
+
+  if(!nama || !kelas || !absen) {
+    alert("Lengkapi nama, kelas, dan nomor absen terlebih dahulu!");
+    return;
+  }
+
+  student = {nama,kelas,absen};
+
+  document.getElementById("identity").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+
+  const q = questions[current];
+
+  document.getElementById("number").innerText =
+    "Soal " + (current+1) + " dari " + questions.length;
+
+  document.getElementById("progress").style.width =
+    ((current+1)/questions.length*100) + "%";
+
+  document.getElementById("questionText").innerText = q.q;
+
+  document.getElementById("options").innerHTML = "";
+
+  const choices = [
+    {value:true,label:"BENAR"},
+    {value:false,label:"SALAH"}
+  ];
+
+  choices.forEach(choice => {
+
+    const div = document.createElement("div");
+
+    div.className = "option";
+
+    if(answers[current] === choice.value) {
+      div.classList.add("selected");
+    }
+
+    div.innerText = choice.label;
+
+    div.onclick = function() {
+      answers[current] = choice.value;
+      showQuestion();
+    };
+
+    document.getElementById("options").appendChild(div);
+
+  });
+
+}
+
+function nextQuestion() {
+
+  if(answers[current] === null) {
+    alert("Pilih jawaban terlebih dahulu!");
+    return;
+  }
+
+  if(current < questions.length-1) {
+    current++;
+    showQuestion();
+  } else {
+    alert("Ini adalah soal terakhir. Silakan selesaikan asesmen.");
+  }
+
+}
+
+function previousQuestion() {
+
+  if(current > 0) {
+    current--;
+    showQuestion();
+  }
+
+}
+
+function finishQuiz() {
+
+  const unanswered = answers.filter(a => a === null).length;
+
+  if(unanswered > 0) {
+    const lanjut = confirm(
+      "Masih ada " + unanswered +
+      " soal yang belum dijawab. Apakah tetap ingin menyelesaikan?"
+    );
+
+    if(!lanjut) return;
+  }
+
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  showResult();
+
+}
+
+function showResult() {
+
+  let correct = 0;
+
+  questions.forEach((q,i) => {
+    if(answers[i] === q.a) correct++;
+  });
+
+  const score = Math.round(correct/questions.length*100);
+
+  document.getElementById("score").innerText = score;
+
+  document.getElementById("resultInfo").innerHTML = `
+    <p><b>Nama:</b> ${escapeHTML(student.nama)}</p>
+    <p><b>Kelas:</b> ${escapeHTML(student.kelas)}</p>
+    <p><b>Nomor Absen:</b> ${escapeHTML(student.absen)}</p>
+    <p><b>Jumlah Soal:</b> ${questions.length}</p>
+    <p><b>Jawaban Benar:</b> ${correct}</p>
+    <p><b>Jawaban Salah:</b> ${questions.length-correct}</p>
+    <p><b>Belum Dijawab:</b> ${answers.filter(a=>a===null).length}</p>
+  `;
+
+  let html = "<h2>Pembahasan Jawaban</h2>";
+
+  questions.forEach((q,i) => {
+
+    const isCorrect = answers[i] === q.a;
+
+    const studentAnswer =
+      answers[i] === null ? "Belum dijawab" :
+      answers[i] === true ? "Benar" : "Salah";
+
+    const correctAnswer = q.a ? "Benar" : "Salah";
+
+    html += `
+      <div class="review-item">
+        <b>Soal ${i+1}:</b> ${q.q}<br><br>
+
+        Jawaban kamu:
+        <span class="${isCorrect?'correct':'incorrect'}">
+          ${studentAnswer}
+        </span><br>
+
+        Jawaban yang tepat:
+        <b>${correctAnswer}</b><br><br>
+
+        <b>Penjelasan:</b><br>
+        ${q.e}
+      </div>
+    `;
+  });
+
+  document.getElementById("review").innerHTML = html;
+
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, function(char) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
+  });
+}
+
+// =================================================
+// EMAIL HASIL
+// =================================================
+
+// GANTI EMAIL DI BAWAH INI DENGAN EMAIL GURU
+
+const EMAIL_GURU = "emailguru@gmail.com";
+
+function sendEmail() {
+
+  let correct = 0;
+
+  questions.forEach((q,i) => {
+    if(answers[i] === q.a) correct++;
+  });
+
+  const score = Math.round(correct/questions.length*100);
+
+  let body =
+    "HASIL ASESMEN SENI TARI - ELEMAN PENDUKUNG TARI\n\n"+
+    "Nama: "+student.nama+"\n"+
+    "Kelas: "+student.kelas+"\n"+
+    "Nomor Absen: "+student.absen+"\n"+
+    "Skor: "+score+"\n"+
+    "Benar: "+correct+"\n"+
+    "Salah: "+(questions.length-correct)+"\n\n"+
+    "REKAP JAWABAN:\n";
+
+  questions.forEach((q,i) => {
+
+    const jawaban =
+      answers[i] === null ? "Belum dijawab" :
+      answers[i] ? "Benar" : "Salah";
+
+    const kunci = q.a ? "Benar" : "Salah";
+
+    body +=
+      "\nSoal "+(i+1)+": "+q.q+
+      "\nJawaban siswa: "+jawaban+
+      "\nKunci: "+kunci+
+      "\nPembahasan: "+q.e+"\n";
+
+  });
+
+  const subject = encodeURIComponent(
+    "Hasil Asesmen Seni Tari - "+student.nama
+  );
+
+  const mailBody = encodeURIComponent(body);
+
+  const mailto =
+    "mailto:"+EMAIL_GURU+
+    "?subject="+subject+
+    "&body="+mailBody;
+
+  window.location.href = mailto;
+
+}
+
+// =================================================
+// DOWNLOAD HASIL TXT
+// =================================================
+
+function downloadResult() {
+
+  let correct = 0;
+
+  questions.forEach((q,i) => {
+    if(answers[i] === q.a) correct++;
+  });
+
+  const score = Math.round(correct/questions.length*100);
+
+  let text =
+    "HASIL ASESMEN SENI TARI\n"+
+    "Materi: Elemen Pendukung Tari\n\n"+
+    "Nama: "+student.nama+"\n"+
+    "Kelas: "+student.kelas+"\n"+
+    "Absen: "+student.absen+"\n"+
+    "Skor: "+score+"\n"+
+    "Benar: "+correct+"\n"+
+    "Salah: "+(questions.length-correct)+"\n\n";
+
+  questions.forEach((q,i) => {
+
+    text +=
+      "SOAL "+(i+1)+": "+q.q+"\n"+
+      "Jawaban Siswa: "+
+      (answers[i]===null?"Belum dijawab":answers[i]?"Benar":"Salah")+"\n"+
+      "Kunci: "+(q.a?"Benar":"Salah")+"\n"+
+      "Pembahasan: "+q.e+"\n\n";
+
+  });
+
+  const blob = new Blob([text],{type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "hasil_asesmen_"+student.nama+".txt";
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+}
+
+</script>
+
+</body>
+</html>
